@@ -62,8 +62,8 @@ def main():
             for m in METRICS:
                 vals = [float(r[m]) for r in rows if r[m] not in ("", "nan")]
                 if vals:
-                    w.writerow([sc, m, len(vals), "%.4g" % min(vals),
-                                "%.4g" % statistics.median(vals), "%.4g" % max(vals)])
+                    w.writerow([sc, m, len(vals), "%.6g" % min(vals),
+                                "%.6g" % statistics.median(vals), "%.6g" % max(vals)])
     with open(os.path.join(out, "acceptance.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["scenario", "runs", "passed"])
@@ -85,6 +85,16 @@ def main():
         print("\nmatplotlib not installed: tables written, plots skipped (pip install matplotlib)")
         return
 
+    def save_plot(fig, name):
+        if runs and all(r.get("mode") == "netns" for r in runs):
+            fig.text(0.02, 0.02, "Linux namespaces  /  tc netem     •     Source: node CSV logs",
+                     color=MUTED, fontsize=8)
+            fig.tight_layout(rect=(0, 0.06, 1, 1))
+        else:
+            fig.tight_layout()
+        fig.savefig(os.path.join(out, name), dpi=150)
+        plt.close(fig)
+
     def times(rows):
         return [float(r["completion_time_ms"]) / 1000 for r in rows if r["completion_time_ms"]]
 
@@ -98,14 +108,13 @@ def main():
         ax.annotate("%.2f s" % statistics.median(t), (i, statistics.median(t)), xytext=(10, -3),
                     textcoords="offset points", color=INK, fontsize=9)
     ax.set_xticks(range(len(names)))
-    ax.set_xticklabels(names)
+    ax.set_xticklabels([{"baseline": "Baseline", "loss5": "5% loss", "asym": "Delay",
+                         "churn": "Churn"}.get(n, n) for n in names])
     ax.set_xlim(-0.5, len(names) - 0.3)
-    ax.set_ylim(0, None)
-    style(ax, "scenario", "seconds until every surviving client is complete",
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.14)
+    style(ax, "scenario", "last survivor completion (s)",
           "Completion time per scenario (dot = median, line = min to max)")
-    fig.tight_layout()
-    fig.savefig(os.path.join(out, "completion_by_scenario.png"), dpi=150)
-    plt.close(fig)
+    save_plot(fig, "completion_by_scenario.png")
 
     # ---- 2. completion time vs loss rate ---------------------------------
     pts = []
@@ -124,12 +133,10 @@ def main():
                         textcoords="offset points", ha="center", color=INK, fontsize=9)
         ax.set_xticks(xs)
         ax.set_xticklabels(["%g%%" % x for x in xs])
-        ax.set_ylim(0, None)
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.14)
         style(ax, "packet loss applied on every node", "seconds",
               "Completion time vs loss rate (line = median, band = min to max)")
-        fig.tight_layout()
-        fig.savefig(os.path.join(out, "completion_vs_loss.png"), dpi=150)
-        plt.close(fig)
+        save_plot(fig, "completion_vs_loss.png")
 
     # ---- 3. who served the P2P transfers under asymmetric delay ----------
     asym = [c for c in clients if c["scenario"] == "asym"]
@@ -150,11 +157,10 @@ def main():
                         ha="center", color=INK, fontsize=9)
         ax.set_xticks(range(len(ids)))
         ax.set_xticklabels(["client %d\n(%s)" % (i, "100 ms delay" if i in (1, 2) else "unimpaired") for i in ids])
-        style(ax, "", "share of all P2P chunk transfers served (median)",
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
+        style(ax, "", "median share of accepted peer chunks (%)",
               "Asymmetric delay: which client served the P2P transfers")
-        fig.tight_layout()
-        fig.savefig(os.path.join(out, "p2p_sources_asym.png"), dpi=150)
-        plt.close(fig)
+        save_plot(fig, "p2p_sources_asym.png")
 
     # ---- 4. server outbound rate over time (first baseline run) ----------
     first = sorted(d for d in os.listdir(os.path.join(root, "baseline"))) if "baseline" in by else []
@@ -177,9 +183,7 @@ def main():
         ax.set_ylim(0, 60)
         style(ax, "seconds since server start", "kbps sent in the previous 1 s (IP level)",
               "Server outbound rate, baseline run 1")
-        fig.tight_layout()
-        fig.savefig(os.path.join(out, "server_rate_baseline.png"), dpi=150)
-        plt.close(fig)
+        save_plot(fig, "server_rate_baseline.png")
     print("\ntables and plots written to", out)
 
 

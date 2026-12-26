@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!casp/
+casp/**
+!casp/*.py
+!run_experiments.py
+!server.py
+!client.py
+!analyze.py
