@@ -1,0 +1,11 @@
+date: 20261228_104841
+os: Linux-7.0.14-linuxkit-x86_64-with-glibc2.41
+python: 3.12.16 (main, Dec 19 2026, 03:02:40) [GCC 14.2.0]
+mode: netns
+command: run_experiments.py --mode netns --out /results --scenarios baseline,loss5,asym,churn --reps 5 --seed-base 41 --max-time 40.0 --port 9000
+Linux 77ab8d41d0a1 7.0.14-linuxkit #1 SMP PREEMPT_DYNAMIC Wed Nov 18 11:13:19 UTC 2026 x86_64 GNU/Linux
+tc utility, iproute2-6.15.0, libbpf 1.5.0
+tcpdump version 4.99.5
+libpcap version 1.10.5 (with TPACKET_V3)
+OpenSSL 3.5.10 1 Dec 2026
+64-bit build, 64-bit time_t

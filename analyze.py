@@ -92,7 +92,7 @@ def main():
             fig.tight_layout(rect=(0, 0.06, 1, 1))
         else:
             fig.tight_layout()
-        fig.savefig(os.path.join(out, name), dpi=150)
+        fig.savefig(os.path.join(out, name), dpi=300)
         plt.close(fig)
 
     def times(rows):

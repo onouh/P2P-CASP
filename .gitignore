@@ -1,5 +1,15 @@
-.venv-analysis/
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+venv/
+env/
+ENV/
+.virtualenv/
 
+logs/
 results/
-
 documentation/
+
+/docs/data/analysis/
